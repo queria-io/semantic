@@ -2,6 +2,7 @@
   "name": "@queria-io/semantic",
   "version": "0.0.2",
   "private": true,
+  "license": "MIT",
   "files": [
     "dist",
     "README.md"

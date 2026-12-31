@@ -124,3 +124,7 @@ npm pack
 ```
 
 生成した tgz を利用先で npm install して試せる。Queria Viz は文書の relations に対応したバージョンを使う。
+
+## ライセンス
+
+[MIT](LICENSE)。同梱の `ontology.json` は [Queria Ontology](https://github.com/queria-io/ontology) の定義で、CC0 1.0 です。
