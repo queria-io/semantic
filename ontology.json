@@ -1,0 +1,857 @@
+{
+  "entities": {
+    "aquatic_species": {
+      "aliases": [],
+      "kind": "product",
+      "pattern": "[A-Z]{3}",
+      "relations": []
+    },
+    "au.mb": {
+      "aliases": [],
+      "kind": "area",
+      "pattern": "[0-9]{11}",
+      "relations": [
+        {
+          "entity": "au.state",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "au.postal_code": {
+      "aliases": [],
+      "kind": "postal_code",
+      "pattern": "[0-9]{4}",
+      "relations": []
+    },
+    "au.sa1": {
+      "aliases": [],
+      "kind": "area",
+      "pattern": "[0-9]{11}",
+      "relations": [
+        {
+          "entity": "au.sa2",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "au.sa2": {
+      "aliases": [],
+      "kind": "area",
+      "pattern": "[0-9]{9}",
+      "relations": [
+        {
+          "entity": "au.sa3",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "au.sa3": {
+      "aliases": [],
+      "kind": "area",
+      "pattern": "[0-9]{5}",
+      "relations": [
+        {
+          "entity": "au.sa4",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "au.sa4": {
+      "aliases": [],
+      "kind": "area",
+      "pattern": "[0-9]{3}",
+      "relations": [
+        {
+          "entity": "au.state",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "au.state": {
+      "aliases": [],
+      "kind": "area",
+      "pattern": "[0-9]{1}",
+      "relations": []
+    },
+    "country": {
+      "aliases": [],
+      "kind": "country",
+      "pattern": "(?:[A-Z]{2}|[A-Z]{3})",
+      "relations": []
+    },
+    "disease": {
+      "aliases": [],
+      "kind": "disease",
+      "pattern": "(?:[A-Z][0-9]{2}|[A-Z][0-9]{2}\\.[0-9])",
+      "relations": []
+    },
+    "jp.budget_project": {
+      "aliases": [],
+      "kind": "project",
+      "pattern": "[1-9][0-9]{0,4}",
+      "relations": [
+        {
+          "entity": "jp.law",
+          "property": "mainRegulatoryText"
+        },
+        {
+          "entity": "jp.legal_entity",
+          "property": "recipient"
+        }
+      ]
+    },
+    "jp.city": {
+      "aliases": [
+        "city"
+      ],
+      "kind": "area",
+      "pattern": "(?:[0-9]{5}|[0-9]{6})",
+      "relations": [
+        {
+          "entity": "jp.prefecture",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "jp.crop": {
+      "aliases": [],
+      "kind": "product",
+      "pattern": "C[0-9]{1,4}",
+      "relations": []
+    },
+    "jp.law": {
+      "aliases": [],
+      "kind": "legislation",
+      "pattern": "[1-5][0-9]{2}[0-9A-Z]{12}",
+      "relations": []
+    },
+    "jp.legal_entity": {
+      "aliases": [
+        "legal_entity"
+      ],
+      "kind": "organization",
+      "pattern": "[0-9]{13}",
+      "relations": [
+        {
+          "entity": "jp.city",
+          "property": "location"
+        }
+      ]
+    },
+    "jp.medical_institution": {
+      "aliases": [],
+      "kind": "place",
+      "pattern": "[0-9]{10}",
+      "relations": [
+        {
+          "entity": "jp.city",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "jp.mesh": {
+      "aliases": [
+        "mesh"
+      ],
+      "kind": "grid",
+      "pattern": "(?:[0-9]{4}|[0-9]{6}|[0-9]{8}|[0-9]{9}|[0-9]{10})",
+      "relations": []
+    },
+    "jp.postal_code": {
+      "aliases": [
+        "postal_code"
+      ],
+      "kind": "postal_code",
+      "pattern": "[0-9]{7}",
+      "relations": []
+    },
+    "jp.prefecture": {
+      "aliases": [
+        "prefecture"
+      ],
+      "kind": "area",
+      "pattern": "(?:[0-9]{2}|[0-9]{5}|[0-9]{6})",
+      "relations": [
+        {
+          "entity": "country",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "jp.school": {
+      "aliases": [],
+      "kind": "place",
+      "pattern": "[A-H][12][0-9]{11}",
+      "relations": [
+        {
+          "entity": "jp.city",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "jp.small_area": {
+      "aliases": [
+        "small_area"
+      ],
+      "kind": "area",
+      "pattern": "(?:[0-9]{9}|[0-9]{11})",
+      "relations": [
+        {
+          "entity": "jp.city",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "jp.station": {
+      "aliases": [],
+      "kind": "place",
+      "pattern": "[0-9]{6}",
+      "relations": [
+        {
+          "entity": "jp.city",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "jp.town": {
+      "aliases": [
+        "town"
+      ],
+      "kind": "area",
+      "pattern": "[0-9]{7}",
+      "relations": [
+        {
+          "entity": "jp.city",
+          "property": "containedInPlace"
+        }
+      ]
+    },
+    "us.sec_filer": {
+      "aliases": [
+        "us.cik"
+      ],
+      "kind": "organization",
+      "pattern": "[0-9]{10}",
+      "relations": []
+    }
+  },
+  "schemes": {
+    "alltheplaces": {
+      "aliases": [],
+      "entities": [],
+      "entityId": false,
+      "pattern": "[^/]+/.+"
+    },
+    "asfis": {
+      "aliases": [],
+      "entities": [
+        "aquatic_species"
+      ],
+      "entityId": true,
+      "pattern": "[A-Z]{3}"
+    },
+    "au.mesh_block_code": {
+      "aliases": [],
+      "entities": [
+        "au.mb"
+      ],
+      "entityId": false,
+      "formats": {
+        "mb": {
+          "columns": [
+            "mesh_block_code"
+          ],
+          "entity": "au.mb",
+          "pattern": "[0-9]{11}",
+          "review": "vintage"
+        }
+      },
+      "pattern": "[0-9]{11}"
+    },
+    "au.postal_code": {
+      "aliases": [],
+      "entities": [
+        "au.postal_code"
+      ],
+      "entityId": false,
+      "formats": {
+        "postal4": {
+          "columns": [
+            "postal_code"
+          ],
+          "entity": "au.postal_code",
+          "pattern": "[0-9]{4}"
+        }
+      },
+      "pattern": "[0-9]{4}"
+    },
+    "au.sa1_code": {
+      "aliases": [],
+      "entities": [
+        "au.sa1"
+      ],
+      "entityId": false,
+      "formats": {
+        "sa1": {
+          "columns": [
+            "sa1_code"
+          ],
+          "entity": "au.sa1",
+          "pattern": "[0-9]{11}",
+          "review": "vintage"
+        }
+      },
+      "pattern": "[0-9]{11}"
+    },
+    "au.sa2_code": {
+      "aliases": [],
+      "entities": [
+        "au.sa2"
+      ],
+      "entityId": false,
+      "formats": {
+        "sa2": {
+          "columns": [
+            "sa2_code"
+          ],
+          "entity": "au.sa2",
+          "pattern": "[0-9]{9}",
+          "review": "vintage"
+        }
+      },
+      "pattern": "[0-9]{9}"
+    },
+    "au.sa3_code": {
+      "aliases": [],
+      "entities": [
+        "au.sa3"
+      ],
+      "entityId": false,
+      "formats": {
+        "sa3": {
+          "columns": [
+            "sa3_code"
+          ],
+          "entity": "au.sa3",
+          "pattern": "[0-9]{5}",
+          "review": "vintage"
+        }
+      },
+      "pattern": "[0-9]{5}"
+    },
+    "au.sa4_code": {
+      "aliases": [],
+      "entities": [
+        "au.sa4"
+      ],
+      "entityId": false,
+      "formats": {
+        "sa4": {
+          "columns": [
+            "sa4_code"
+          ],
+          "entity": "au.sa4",
+          "pattern": "[0-9]{3}",
+          "review": "vintage"
+        }
+      },
+      "pattern": "[0-9]{3}"
+    },
+    "au.state_code": {
+      "aliases": [],
+      "entities": [
+        "au.state"
+      ],
+      "entityId": false,
+      "formats": {
+        "state": {
+          "columns": [
+            "state_code"
+          ],
+          "entity": "au.state",
+          "pattern": "[0-9]{1}",
+          "review": "vintage"
+        }
+      },
+      "pattern": "[0-9]{1}"
+    },
+    "fsq_place_id": {
+      "aliases": [
+        "foursquare"
+      ],
+      "entities": [],
+      "entityId": false,
+      "pattern": "[0-9a-f]{24}"
+    },
+    "geonameid": {
+      "aliases": [
+        "geonames"
+      ],
+      "entities": [],
+      "entityId": false,
+      "pattern": "[1-9][0-9]*"
+    },
+    "gers": {
+      "aliases": [
+        "overture"
+      ],
+      "entities": [],
+      "entityId": true,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "icd_10": {
+      "aliases": [],
+      "entities": [
+        "disease"
+      ],
+      "entityId": true,
+      "pattern": "[A-Z][0-9]{2}(\\.[0-9]|-[A-Z][0-9]{2})?"
+    },
+    "isin": {
+      "aliases": [],
+      "entities": [],
+      "entityId": false,
+      "pattern": "[A-Z]{2}[0-9A-Z]{9}[0-9]"
+    },
+    "iso_3166_1": {
+      "aliases": [],
+      "entities": [
+        "country"
+      ],
+      "entityId": true,
+      "formats": {
+        "alpha2": {
+          "columns": [
+            "iso2_code"
+          ],
+          "entity": "country",
+          "pattern": "[A-Z]{2}",
+          "review": "membership"
+        },
+        "alpha3": {
+          "columns": [
+            "iso3_code"
+          ],
+          "entity": "country",
+          "pattern": "[A-Z]{3}",
+          "review": "membership"
+        }
+      },
+      "pattern": "[A-Z]{2}"
+    },
+    "iso_3166_2": {
+      "aliases": [],
+      "entities": [],
+      "entityId": true,
+      "pattern": "[A-Z]{2}-[0-9A-Z]{1,3}"
+    },
+    "jp.budget_project_id": {
+      "aliases": [
+        "jp.budget_project"
+      ],
+      "entities": [
+        "jp.budget_project"
+      ],
+      "entityId": true,
+      "formats": {
+        "project": {
+          "columns": [
+            "project_id"
+          ],
+          "entity": "jp.budget_project",
+          "pattern": "[1-9][0-9]{0,4}",
+          "review": "year"
+        }
+      },
+      "pattern": "[1-9][0-9]{0,4}"
+    },
+    "jp.cvo_id": {
+      "aliases": [
+        "jp.crop"
+      ],
+      "entities": [
+        "jp.crop"
+      ],
+      "entityId": true,
+      "pattern": "C[0-9]{1,4}"
+    },
+    "jp.edinet_code": {
+      "aliases": [],
+      "entities": [],
+      "entityId": false,
+      "pattern": "E[0-9]{5}"
+    },
+    "jp.key_code": {
+      "aliases": [],
+      "entities": [
+        "jp.small_area"
+      ],
+      "entityId": false,
+      "formats": {
+        "census": {
+          "columns": [
+            "key_code",
+            "small_area_code",
+            "merged_into_area_code"
+          ],
+          "entity": "jp.small_area",
+          "pattern": "(?:[0-9]{9}|[0-9]{11})",
+          "review": "vintage"
+        }
+      },
+      "pattern": "(?:[0-9]{9}|[0-9]{11})"
+    },
+    "jp.law_id": {
+      "aliases": [
+        "jp.law"
+      ],
+      "entities": [
+        "jp.law"
+      ],
+      "entityId": true,
+      "formats": {
+        "law": {
+          "columns": [
+            "law_id"
+          ],
+          "entity": "jp.law",
+          "pattern": "[1-5][0-9]{2}[0-9A-Z]{12}"
+        }
+      },
+      "pattern": "[1-5][0-9]{2}[0-9A-Z]{12}"
+    },
+    "jp.legal_entity_number": {
+      "aliases": [
+        "jp.legal_entity"
+      ],
+      "entities": [
+        "jp.legal_entity"
+      ],
+      "entityId": true,
+      "formats": {
+        "number13": {
+          "columns": [
+            "legal_entity_number",
+            "corporate_number",
+            "successor_legal_entity_number",
+            "holder_legal_entity_number",
+            "investee_legal_entity_number",
+            "operator_legal_entity_number"
+          ],
+          "entity": "jp.legal_entity",
+          "pattern": "[1-9][0-9]{12}"
+        }
+      },
+      "pattern": "[1-9][0-9]{12}"
+    },
+    "jp.local_government_code": {
+      "aliases": [],
+      "aliasesByValue": [
+        [
+          "city_code",
+          "local_government_code"
+        ],
+        [
+          "lg_code_5",
+          "lg_code"
+        ]
+      ],
+      "check": {
+        "digits_modulus": 10,
+        "modulus": 11,
+        "weights": [
+          6,
+          5,
+          4,
+          3,
+          2
+        ]
+      },
+      "entities": [
+        "jp.prefecture",
+        "jp.city"
+      ],
+      "entityId": true,
+      "formats": {
+        "city5": {
+          "columns": [
+            "city_code",
+            "lg_code_5",
+            "current_city_code",
+            "parent_city_code",
+            "designated_city_code"
+          ],
+          "entity": "jp.city",
+          "pad": "",
+          "pattern": "(?:0[1-9]|[1-3][0-9]|4[0-7])(?!000)[0-9]{3}"
+        },
+        "city6": {
+          "checked": true,
+          "columns": [
+            "lg_code",
+            "local_government_code",
+            "全国地方公共団体コード",
+            "address_local_government_code",
+            "current_local_government_code",
+            "domestic_office_local_government_code",
+            "location_local_government_code",
+            "school_local_government_code"
+          ],
+          "entity": "jp.city",
+          "pattern": "(?:0[1-9]|[1-3][0-9]|4[0-7])(?!000)[0-9]{4}"
+        },
+        "pref2": {
+          "columns": [
+            "pref_code",
+            "prefecture_code",
+            "destination_prefecture_code",
+            "origin_prefecture_code",
+            "loading_prefecture_code",
+            "unloading_prefecture_code"
+          ],
+          "entity": "jp.prefecture",
+          "pad": "000",
+          "pattern": "0[1-9]|[1-3][0-9]|4[0-7]"
+        },
+        "pref5": {
+          "columns": [],
+          "entity": "jp.prefecture",
+          "pad": "",
+          "pattern": "(?:0[1-9]|[1-3][0-9]|4[0-7])000"
+        },
+        "pref6": {
+          "checked": true,
+          "columns": [
+            "local_government_code"
+          ],
+          "entity": "jp.prefecture",
+          "pattern": "(?:0[1-9]|[1-3][0-9]|4[0-7])000[0-9]"
+        }
+      },
+      "pattern": "[0-9]{6}",
+      "reviewTerms": [
+        "独自",
+        "混在",
+        "集計行",
+        "旧様式",
+        "場合も",
+        "島しょ"
+      ]
+    },
+    "jp.medical_institution_code": {
+      "aliases": [
+        "jp.medical_institution"
+      ],
+      "entities": [
+        "jp.medical_institution"
+      ],
+      "entityId": true,
+      "formats": {
+        "medical10": {
+          "columns": [
+            "medical_institution_code",
+            "successor_medical_institution_code"
+          ],
+          "entity": "jp.medical_institution",
+          "pattern": "[0-9]{10}"
+        }
+      },
+      "pattern": "[0-9]{10}"
+    },
+    "jp.mesh_code": {
+      "aliases": [],
+      "entities": [
+        "jp.mesh"
+      ],
+      "entityId": false,
+      "formats": {
+        "mesh": {
+          "columns": [
+            "mesh_code"
+          ],
+          "entity": "jp.mesh",
+          "pattern": "(?:[0-9]{4}|[0-9]{6}|[0-9]{8}|[0-9]{9}|[0-9]{10})",
+          "review": "resolution"
+        },
+        "mesh10km": {
+          "columns": [
+            "mesh_10km_code"
+          ],
+          "digits": 6,
+          "entity": "jp.mesh",
+          "pattern": "[0-9]{6}"
+        },
+        "mesh1km": {
+          "columns": [
+            "mesh_1km_code"
+          ],
+          "digits": 8,
+          "entity": "jp.mesh",
+          "pattern": "[0-9]{8}"
+        },
+        "mesh250m": {
+          "columns": [
+            "mesh_250m_code"
+          ],
+          "digits": 10,
+          "entity": "jp.mesh",
+          "pattern": "[0-9]{10}"
+        },
+        "mesh500m": {
+          "columns": [
+            "mesh_500m_code"
+          ],
+          "digits": 9,
+          "entity": "jp.mesh",
+          "pattern": "[0-9]{9}"
+        },
+        "mesh80km": {
+          "columns": [
+            "mesh_80km_code"
+          ],
+          "digits": 4,
+          "entity": "jp.mesh",
+          "pattern": "[0-9]{4}"
+        }
+      },
+      "pattern": "(?:[0-9]{4}|[0-9]{6}|[0-9]{8}|[0-9]{9}|[0-9]{10})"
+    },
+    "jp.postal_code": {
+      "aliases": [],
+      "entities": [
+        "jp.postal_code"
+      ],
+      "entityId": false,
+      "formats": {
+        "postal7": {
+          "columns": [
+            "postal_code",
+            "reporter_postal_code"
+          ],
+          "entity": "jp.postal_code",
+          "pattern": "[0-9]{7}"
+        }
+      },
+      "pattern": "[0-9]{7}"
+    },
+    "jp.school_code": {
+      "aliases": [
+        "jp.school"
+      ],
+      "entities": [
+        "jp.school"
+      ],
+      "entityId": true,
+      "formats": {
+        "school13": {
+          "columns": [
+            "school_code",
+            "main_school_code",
+            "new_school_code"
+          ],
+          "entity": "jp.school",
+          "pattern": "[A-H][12][0-9]{11}"
+        }
+      },
+      "pattern": "[A-H][12][0-9]{11}"
+    },
+    "jp.securities_code": {
+      "aliases": [],
+      "entities": [],
+      "entityId": false,
+      "pattern": "[0-9A-Z]{4,5}"
+    },
+    "jp.station_group_code": {
+      "aliases": [
+        "jp.station"
+      ],
+      "entities": [
+        "jp.station"
+      ],
+      "entityId": true,
+      "formats": {
+        "station6": {
+          "columns": [
+            "station_group_code"
+          ],
+          "entity": "jp.station",
+          "pattern": "[0-9]{6}"
+        }
+      },
+      "pattern": "[0-9]{6}"
+    },
+    "jp.street_address_id": {
+      "aliases": [],
+      "entities": [
+        "jp.town"
+      ],
+      "entityId": false,
+      "formats": {
+        "town7": {
+          "columns": [
+            "street_address_id"
+          ],
+          "entity": "jp.town",
+          "pattern": "[0-9]{7}"
+        }
+      },
+      "pattern": "[0-9]{7}",
+      "requires": [
+        "jp.city"
+      ]
+    },
+    "lei": {
+      "aliases": [],
+      "entities": [],
+      "entityId": true,
+      "pattern": "[0-9A-Z]{18}[0-9]{2}"
+    },
+    "osm_relation": {
+      "aliases": [
+        "osm.relation"
+      ],
+      "entities": [],
+      "entityId": false,
+      "pattern": "[1-9][0-9]*"
+    },
+    "queria_place_id": {
+      "aliases": [],
+      "entities": [],
+      "entityId": true,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "ror": {
+      "aliases": [],
+      "entities": [],
+      "entityId": true,
+      "pattern": "0[0-9a-z]{6}[0-9]{2}"
+    },
+    "us.cik": {
+      "aliases": [],
+      "entities": [
+        "us.sec_filer"
+      ],
+      "entityId": true,
+      "pattern": "[0-9]{10}"
+    },
+    "us.ein": {
+      "aliases": [],
+      "entities": [],
+      "entityId": false,
+      "pattern": "[0-9]{9}"
+    },
+    "us.ticker": {
+      "aliases": [],
+      "entities": [],
+      "entityId": false,
+      "pattern": "[A-Z0-9.-]{1,10}"
+    },
+    "wikidata": {
+      "aliases": [],
+      "entities": [],
+      "entityId": true,
+      "pattern": "Q[1-9][0-9]*"
+    }
+  },
+  "version": 1
+}
