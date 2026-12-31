@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  planRelation,
   ontology,
   loadOntology,
   readTable,
@@ -210,4 +211,172 @@ test("paired codes must agree on every row, and context may veto a match", () =>
   assert.equal(resolveRelations(child("131024"), parent).reason, "ambiguous");
   assert.equal(resolveRelations(child("131016", "独自コード"), parent).reason, "ambiguous");
   assert.equal(ontology.scheme("jp.postal_code").entityId, false);
+});
+
+test("plan emits a derived key for validated representations only", () => {
+  const parent = readTable(
+    { name: "p", primary_key: "lg_code", columns: [{ name: "lg_code", entity: "city" }] },
+    [{ lg_code: "131016" }],
+  );
+  const child = readTable({ name: 'f"acts', columns: [{ name: "city_code", entity: "jp.city" }] }, [
+    { city_code: "13101" },
+  ]);
+  const plan = planRelation(child, parent, "converted");
+  assert.deepEqual(plan.relation, { from: "converted", to: "p", on: { __semantic_0: "lg_code" } });
+  assert.match(plan.projection.query, /IN \('13101'\)/);
+  assert.match(plan.projection.query, /FROM "f""acts"/);
+  assert.equal(
+    planRelation({ ...child, rows: [{ city_code: "13102" }] }, parent, "view").reason,
+    "unmatched",
+  );
+  assert.equal(
+    planRelation({ ...child, rows: [{ city_code: "13100x" }] }, parent, "view").reason,
+    "invalid-value",
+  );
+  assert.equal(planRelation({ ...child, rows: [] }, parent, "view").projection, undefined);
+});
+test("link roles disambiguate origin and destination", () => {
+  const parent = readTable(
+    {
+      name: "dest",
+      primary_key: "pref_code",
+      columns: [{ name: "pref_code", entity: "prefecture", linkRole: "destination" }],
+    },
+    [{ pref_code: "13" }],
+  );
+  const child = readTable(
+    {
+      name: "trip",
+      columns: ["origin", "destination"].map((linkRole) => ({
+        name: linkRole + "_prefecture_code",
+        entity: "prefecture",
+        linkRole,
+      })),
+    },
+    [{ origin_prefecture_code: "27", destination_prefecture_code: "13" }],
+  );
+  assert.deepEqual(resolveRelations(child, parent).relation.on, {
+    destination_prefecture_code: "pref_code",
+  });
+  assert.equal(
+    resolveRelations(child, parent, { origin_prefecture_code: "pref_code" }).reason,
+    "role",
+  );
+});
+test("versioned code lists validate membership and map stable IDs", () => {
+  const options = {
+    codeLists: ["alpha2", "alpha3"].map((format, i) => ({
+      format,
+      scheme: "iso_3166_1",
+      version: "2026",
+      entries: new Map([[i ? "JPN" : "JP", "japan"]]),
+    })),
+  };
+  const country = (name, k, v) =>
+    readTable(
+      { name, primary_key: k, columns: [{ entity: "country", name: k, codeVersion: "2026" }] },
+      [{ [k]: v }],
+      options,
+    );
+  const jp = country("p", "iso2_code", "JP");
+  assert.match(
+    planRelation(country("f", "iso3_code", "JPN"), jp, "x").projection.query,
+    /THEN 'JP'/,
+  );
+  assert.equal(resolveRelations(country("f", "iso2_code", "XX"), jp).reason, "unlisted");
+  const missing = readTable(
+    { name: "f", columns: [{ entity: "country", name: "iso2_code", codeVersion: "2026" }] },
+    [{ iso2_code: "JP" }],
+  );
+  assert.equal(resolveRelations(missing, jp).reason, "context");
+});
+test("statistical area editions must match", () => {
+  const area = (name, codeVersion) =>
+    readTable(
+      {
+        name,
+        primary_key: "key_code",
+        columns: [{ name: "key_code", entity: "jp.small_area", codeVersion }],
+      },
+      [{ key_code: "13101001001" }],
+    );
+  assert.equal(resolveRelations(area("x", "2015"), area("y", "2020")).reason, "version");
+  assert.ok(resolveRelations(area("x", "2020"), area("y", "2020")).relation);
+  assert.equal(resolveRelations(area("x"), area("y")).reason, "context");
+});
+test("scope must be present in the key after SQL normalization", () => {
+  const town = { name: "street_address_id", entity: "jp.town" };
+  const child = readTable(
+    {
+      name: "a",
+      columns: [
+        { name: "city_code", entity: "city" },
+        { ...town, scope: ["city_code"] },
+      ],
+    },
+    [{ city_code: "13101", street_address_id: "0000001" }],
+  );
+  const parent = readTable(
+    {
+      name: "b",
+      columns: [
+        { name: "lg_code", entity: "city" },
+        { ...town, scope: ["lg_code"] },
+      ],
+      primary_key: ["lg_code", "street_address_id"],
+    },
+    [{ lg_code: "131016", street_address_id: "0000001" }],
+  );
+  assert.equal(
+    resolveRelations(child, { ...parent, primaryKey: ["street_address_id"] }).reason,
+    "missing-key",
+  );
+  assert.deepEqual(planRelation(child, parent, "normalized").relation.on, {
+    __semantic_0: "lg_code",
+    street_address_id: "street_address_id",
+  });
+});
+test("ambiguous conversion lists and unverified five-digit aliases stay unlinked", () => {
+  const options = {
+    codeLists: [
+      {
+        format: "alpha3",
+        scheme: "iso_3166_1",
+        version: "v1",
+        entries: new Map([["JPN", "japan"]]),
+      },
+      {
+        format: "alpha2",
+        scheme: "iso_3166_1",
+        version: "v1",
+        entries: new Map([
+          ["JP", "japan"],
+          ["XX", "japan"],
+        ]),
+      },
+    ],
+  };
+  const make = (name, k, v) =>
+    readTable(
+      { name, primary_key: k, columns: [{ name: k, entity: "country", codeVersion: "v1" }] },
+      [{ [k]: v }],
+      options,
+    );
+  assert.equal(
+    planRelation(make("a", "iso3_code", "JPN"), make("b", "iso2_code", "JP"), "keyed").reason,
+    "incompatible",
+  );
+  assert.throws(() => dimension(make("a", "iso2_code", "ZZ"), "d", ["iso2_code"]));
+  const parent = readTable(
+    { name: "cities", primary_key: "lg_code", columns: [{ name: "lg_code", entity: "city" }] },
+    [{ lg_code: "131016" }],
+  );
+  const child = readTable(
+    {
+      name: "facts",
+      columns: ["city_code", "local_government_code"].map((name) => ({ name, entity: "jp.city" })),
+    },
+    [{ city_code: "13101", local_government_code: "13101" }],
+  );
+  assert.equal(planRelation(child, parent, "projection").reason, "ambiguous");
 });

@@ -17,6 +17,9 @@ type Field = {
   format?: string;
   type?: string;
   entity?: string;
+  scope?: readonly string[];
+  linkRole?: string;
+  codeVersion?: string;
   form?: string;
   role?: string;
   dimension?: string;
@@ -43,15 +46,22 @@ export type Column = {
   name: string;
   role?: string;
   entity?: string;
+  scope?: readonly string[];
+  linkRole?: string;
+  codeVersion?: string;
   form?: string;
   unit?: unknown;
   aggregate?: Aggregate;
   granularity?: string;
+  codes?: ReadonlyMap<string, string>;
   identifier?: Identifier;
 };
 export type Table = { name: string; columns: Column[]; primaryKey: string[]; rows: readonly Row[] };
 export type Relation = { from: string; to: string; on: Record<string, string> };
 type Review =
+  | "version"
+  | "role"
+  | "unlisted"
   | "context"
   | "missing-key"
   | "ambiguous"
@@ -70,12 +80,20 @@ function unique(names: string[]) {
   if (names.some((n) => !n || n.includes("\0")) || new Set(names).size !== names.length)
     throw Error("Invalid or repeated name");
 }
+/** Each entry maps a representation to the stable ID shared by that edition. */
+export type CodeList = {
+  scheme: string;
+  format: string;
+  version: string;
+  entries: ReadonlyMap<string, string>;
+};
 export function readTable(
   resource: Resource,
   rows: readonly Row[],
   options: {
     name?: string;
     ontology?: Ontology;
+    codeLists?: readonly CodeList[];
     identifiers?: Record<string, Identifier>;
   } = {},
 ): Table {
@@ -148,18 +166,55 @@ export function readTable(
         ? {
             ...identifier,
             review:
-              identifier.review ??
-              (typeof f.description === "string" &&
+              typeof f.description === "string" &&
               registry
                 .scheme(identifier.scheme)
                 ?.reviewTerms?.some((term) => f.description!.includes(term))
                 ? "context"
-                : undefined),
+                : identifier.review,
             requires: [...new Set([...registry.required(entity), ...(identifier.requires ?? [])])],
           }
         : undefined;
-    return { name: f.name, entity, role, form, unit, aggregate, granularity, identifier: resolved };
+    const lists =
+      options.codeLists?.filter(
+        (l) => l.scheme === resolved?.scheme && l.format === resolved?.format,
+      ) ?? [];
+    const selected = lists.filter((l) => l.version === f.codeVersion);
+    if (lists.length && (!f.codeVersion?.trim() || selected.length !== 1))
+      throw Error("Missing or ambiguous code list: " + f.name);
+    const codes = selected[0] && new Map(selected[0].entries);
+    if (codes && resolved) {
+      for (const [code, id] of codes)
+        if (!valid(code, resolved) || !id) throw Error("Invalid code list: " + f.name);
+      if (resolved.review === "membership") resolved.review = undefined;
+    }
+    if (
+      resolved &&
+      f.codeVersion?.trim() &&
+      (resolved.review === "vintage" || resolved.review === "year")
+    )
+      resolved.review = undefined;
+    return {
+      name: f.name,
+      entity,
+      role,
+      form,
+      unit,
+      aggregate,
+      granularity,
+      identifier: resolved,
+      scope: f.scope,
+      linkRole: f.linkRole,
+      codeVersion: f.codeVersion,
+      codes,
+    };
   });
+  for (const c of columns)
+    if (c.scope) {
+      unique([c.name, ...c.scope]);
+      if (c.scope.some((k) => !columns.some((x) => x.name === k && x.identifier)))
+        throw Error("Invalid scope: " + c.name);
+    }
   return { name, columns, rows, primaryKey };
 }
 export function findSharedEntities(left: Table, right: Table) {
@@ -205,7 +260,9 @@ export function resolveRelations(
     let matches = child.columns.filter((c) =>
       bindings
         ? Object.hasOwn(bindings, c.name) && bindings[c.name] === key
-        : c.entity === target.entity && c.form !== "name",
+        : c.entity === target.entity &&
+          c.form !== "name" &&
+          (!target.linkRole || c.linkRole === target.linkRole),
     );
     if (
       !bindings &&
@@ -217,12 +274,20 @@ export function resolveRelations(
       if (
         a.identifier &&
         b.identifier &&
+        !a.linkRole &&
+        !b.linkRole &&
+        a.codeVersion === b.codeVersion &&
         !a.identifier.review &&
         !b.identifier.review &&
         a.identifier.scheme === id.scheme &&
         b.identifier.scheme === id.scheme &&
         child.rows.every((row) => {
-          const x = canonicalValue(row[a.name], a.identifier!);
+          const left = row[a.name],
+            right = row[b.name];
+          if (typeof left !== "string" || typeof right !== "string") return false;
+          if ((a.codes && !a.codes.has(left)) || (b.codes && !b.codes.has(right))) return false;
+          if (a.codes && b.codes && a.codes.get(left) !== b.codes.get(right)) return false;
+          const x = canonicalValue(left, a.identifier!);
           return x !== undefined && x === canonicalValue(row[b.name], b.identifier!);
         })
       )
@@ -231,12 +296,34 @@ export function resolveRelations(
     if (matches.length !== 1) return review(matches.length ? "ambiguous" : "missing-key", key);
     const src = matches[0],
       other = src.identifier;
+    if (src.linkRole && target.linkRole !== src.linkRole && !(bindings && !target.linkRole))
+      return review("role", src.name);
+    if (target.linkRole && src.linkRole !== target.linkRole) return review("role", src.name);
+    if (src.codeVersion !== target.codeVersion) return review("version", src.name);
     if (!other) return review("unsupported", src.name);
     if (other.review) return review("context", src.name);
     if (other.scheme !== id.scheme || other.format !== id.format || other.entity !== id.entity)
       return review("incompatible", src.name);
     if (parts.some(([c]) => c.name === src.name)) return review("ambiguous", key);
     parts.push([src, target]);
+  }
+  for (const [source, target] of parts) {
+    const required = source.identifier?.requires ?? [];
+    if (required.some((e) => !subjects.includes(e))) return review("missing-key", source.name);
+    if (
+      source.scope?.some((k) => !parts.some(([s]) => s.name === k)) ||
+      target.scope?.some((k) => !parent.primaryKey.includes(k))
+    )
+      return review("missing-key", source.name);
+    if (
+      source.scope &&
+      target.scope &&
+      (source.scope.length !== target.scope.length ||
+        source.scope.some(
+          (k) => !parts.some(([s, t]) => s.name === k && target.scope!.includes(t.name)),
+        ))
+    )
+      return review("incompatible", source.name);
   }
   if (!child.rows.length || !parent.rows.length) return review("no-data");
   const keys = new Set<string>();
@@ -250,6 +337,14 @@ export function resolveRelations(
         const c = pair[i],
           value = row[c.name];
         if (!valid(value, c.identifier!)) return review("invalid-value", c.name);
+        if (c.codes && !c.codes.has(value)) return review("unlisted", c.name);
+        if (
+          i === 0 &&
+          pair[0].codes &&
+          pair[1].codes &&
+          pair[0].codes.get(value) !== pair[1].codes.get(value)
+        )
+          return review("incompatible", c.name);
         tuple.push(value);
       }
       const k = JSON.stringify(tuple);
@@ -303,7 +398,8 @@ export function dimension(table: Table, name: string, keys: string[]) {
   for (const row of table.rows) {
     const tuple = columns.map((c) => {
       const v = row[c.name];
-      if (!valid(v, c.identifier!)) throw Error("Invalid value for " + c.name);
+      if (!valid(v, c.identifier!) || (c.codes && !c.codes.has(v)))
+        throw Error("Invalid value for " + c.name);
       return v;
     });
     distinct.set(JSON.stringify(tuple), Object.fromEntries(keys.map((k, i) => [k, tuple[i]])));
@@ -342,4 +438,145 @@ export function compileSQL(table: Table, measure: string, groupBy: string[] = []
     quote(table.name) +
     (keys.length ? " GROUP BY " + keys.join(", ") : "")
   );
+}
+
+/** Materialize a view before registering the relation. Never change the original key. */
+export function planRelation(
+  child: Table,
+  parent: Table,
+  view: string,
+  bindings?: Record<string, string>,
+) {
+  unique([child.name, parent.name, view]);
+  const direct = resolveRelations(child, parent, bindings);
+  if (!("reason" in direct) || direct.reason !== "incompatible") return direct;
+  const columns = [...child.columns],
+    rows = child.rows.map((row) => ({ ...row }));
+  const expressions: string[] = [];
+  const on: Record<string, string> = Object.create(null);
+  const renamed = new Map<string, string>();
+  for (const key of parent.primaryKey) {
+    const target = parent.columns.find((c) => c.name === key)!;
+    const dest = target.identifier;
+    const candidates = child.columns.filter((c) =>
+      bindings
+        ? Object.hasOwn(bindings, c.name) && bindings[c.name] === key
+        : c.entity === target.entity &&
+          c.form !== "name" &&
+          (!target.linkRole || target.linkRole === c.linkRole),
+    );
+    if (!dest || candidates.length !== 1) return direct;
+    const c = candidates[0],
+      src = c.identifier;
+    if (
+      !src ||
+      src.scheme !== dest.scheme ||
+      src.entity !== dest.entity ||
+      src.review ||
+      dest.review ||
+      src.requires?.some(
+        (e) =>
+          !parent.primaryKey.some((k) =>
+            parent.columns.some((col) => col.name === k && col.entity === e),
+          ),
+      )
+    )
+      return direct;
+    if (c.codeVersion !== target.codeVersion)
+      return { from: child.name, to: parent.name, reason: "version" as const };
+    if (c.linkRole !== target.linkRole && (!bindings || target.linkRole)) return direct;
+    if (src.format === dest.format) {
+      on[c.name] = key;
+      continue;
+    }
+    const alias = "__semantic_" + expressions.length;
+    if (columns.some((x) => x.name.toLowerCase() === alias))
+      throw Error("Projection name collision");
+    const index = new Map<string, string>();
+    if (c.codes && target.codes) {
+      if (new Set(c.codes.values()).size !== c.codes.size) return direct;
+      for (const [code, id] of target.codes) {
+        if (index.has(id)) return direct;
+        index.set(id, code);
+      }
+    } else if (!src.check || JSON.stringify(src.check) !== JSON.stringify(dest.check))
+      return direct;
+    const pairs = new Map<string, string>();
+    for (const row of rows) {
+      const value = row[c.name];
+      if (!valid(value, src))
+        return { from: child.name, to: parent.name, reason: "invalid-value" as const };
+      if (c.codes && !c.codes.has(value))
+        return { from: child.name, to: parent.name, reason: "unlisted" as const };
+      const normalized = canonicalValue(value, src)!;
+      const code =
+        c.codes && target.codes
+          ? index.get(c.codes.get(value)!)
+          : dest.checked
+            ? normalized
+            : normalized.slice(0, -1 - (dest.pad?.length ?? 0));
+      if (
+        !code ||
+        !valid(code, dest) ||
+        (!(c.codes && target.codes) && canonicalValue(code, dest) !== normalized)
+      )
+        return direct;
+      if (!/^[A-Za-z0-9]+$/.test(value) || !/^[A-Za-z0-9]+$/.test(code)) return direct;
+      pairs.set(value, code);
+      row[alias] = code;
+    }
+    if (!pairs.size) return direct;
+    // A closed mapping keeps unobserved codes NULL, including newly added rows.
+    const col = quote(c.name);
+    if (src.check && !(c.codes && target.codes)) {
+      const { weights, modulus, digits_modulus } = src.check;
+      // Custom identifiers may come from the caller, so validate every SQL token.
+      if (
+        !weights.length ||
+        ![...weights, modulus, digits_modulus].every(
+          (n) => Number.isSafeInteger(n) && n > 0 && n < 1000,
+        ) ||
+        !/^0*$/.test(src.pad ?? "")
+      )
+        return direct;
+      const body = src.checked
+        ? `substr(${col},1,${weights.length})`
+        : src.pad
+          ? `(${col} || '${src.pad}')`
+          : col;
+      const sum = weights
+        .map((w, i) => `${w} * cast(substr(${body},${i + 1},1) as integer)`)
+        .join(" + ");
+      const digit = `cast((${modulus} - ((${sum}) % ${modulus})) % ${digits_modulus} as varchar)`;
+      const expr = dest.checked
+        ? `(${body} || ${digit})`
+        : `substr(${body},1,${weights.length - (dest.pad?.length ?? 0)})`;
+      const allowed = Array.from(pairs.keys(), (v) => "'" + v + "'").join(",");
+      expressions.push(
+        `CASE WHEN ${col} IN (${allowed}) THEN ${expr} ELSE NULL END AS ${quote(alias)}`,
+      );
+    } else {
+      const arms = Array.from(pairs, ([a, b]) => "WHEN " + col + " = '" + a + "' THEN '" + b + "'");
+      expressions.push("CASE " + arms.join(" ") + " ELSE NULL END AS " + quote(alias));
+    }
+    renamed.set(c.name, alias);
+    columns.push({ ...target, name: alias, scope: c.scope });
+    on[alias] = key;
+  }
+  if (!expressions.length) return direct;
+  const projected = {
+    ...child,
+    name: view,
+    columns: columns.map((c) => ({ ...c, scope: c.scope?.map((k) => renamed.get(k) ?? k) })),
+    rows,
+  };
+  const decision = resolveRelations(projected, parent, on);
+  if ("reason" in decision) return { ...decision, from: child.name };
+  return {
+    ...decision,
+    projection: {
+      name: view,
+      query: "SELECT *, " + expressions.join(", ") + " FROM " + quote(child.name),
+    },
+  };
 }
