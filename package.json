@@ -1,0 +1,27 @@
+{
+  "name": "@queria-io/semantic",
+  "version": "0.0.2",
+  "private": true,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node sync.mjs && tsc -p .",
+    "test": "npm run build && node --test test.mjs",
+    "prepack": "npm run build",
+    "vocabulary": "node sync.mjs --update",
+    "check:vocabulary": "node sync.mjs --check"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
