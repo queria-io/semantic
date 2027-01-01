@@ -380,3 +380,40 @@ test("ambiguous conversion lists and unverified five-digit aliases stay unlinked
   );
   assert.equal(planRelation(child, parent, "projection").reason, "ambiguous");
 });
+
+test("rdfType selects a class, then formats and values determine the join", () => {
+  const rdfType = "https://queria.io/ns#jp.city";
+  const city = (field, code) =>
+    readTable(
+      { name: "area", schema: { fields: [{ name: "local_government_code", ...field }], primaryKey: "local_government_code" } },
+      [{ local_government_code: code }],
+    );
+  const areas = city({ rdfType }, "131016");
+  assert.deepEqual(areas, city({ "fdl:entity": "jp.city" }, "131016"));
+  const facts = readTable(
+    { name: "facts", columns: [{ name: "city_code", rdfType }] },
+    [{ city_code: "13101" }],
+  );
+  const plan = planRelation(facts, areas, "converted");
+  assert.deepEqual(plan.relation.on, { __semantic_0: "local_government_code" });
+  assert.equal(planRelation(facts, city({ rdfType }, "131019"), "v").reason, "invalid-value");
+  assert.equal(city({ rdfType, "queria:form": "name" }, "131016").columns[0].identifier, undefined);
+  assert.throws(() => city({ rdfType, entity: "jp.prefecture" }, "131016"), /Conflicting/);
+  assert.throws(() => city({ rdfType, "queria:form": "name", form: "code" }, "131016"), /Conflicting/);
+  assert.deepEqual(city({ rdfType, entity: "city" }, "131016"), areas);
+  for (const type of ["https://example.org/#jp.city", "https://schema.org/City", "jp.city"]) {
+    assert.equal(city({ rdfType: type }, "131016").columns[0].identifier, undefined);
+  }
+});
+
+test("class URIs have one owner in the selected ontology", () => {
+  const uri = "https://schema.org/Country";
+  assert.equal(ontology.entityForClass(uri), "country");
+  const field = readTable({ name: "t", columns: [{ name: "iso2_code", rdfType: uri }] }, []);
+  assert.equal(field.columns[0].entity, "country");
+  const e = { aliases: [], pattern: ".+", kind: "test", rdfTypes: ["urn:test:code"] };
+  const custom = loadOntology({ version: 1, entities: { item: e }, schemes: {} });
+  assert.equal(custom.entityForClass(uri), undefined);
+  assert.equal(custom.entityForClass("urn:test:code"), "item");
+  assert.throws(() => loadOntology({ version: 1, entities: { a: e, b: e }, schemes: {} }), /Duplicate/);
+});
