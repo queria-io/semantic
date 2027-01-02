@@ -21,7 +21,7 @@ type Scheme = {
 };
 export type Definitions = {
   version: number;
-  entities: Record<string, { aliases: string[]; pattern: string; kind: string }>;
+  entities: Record<string, { aliases: string[]; pattern: string; kind: string; rdfTypes?: string[] }>;
   schemes: Record<string, Scheme>;
 };
 export type Identifier = {
@@ -45,13 +45,18 @@ function put<T>(m: Map<string, T>, k: string, v: T) {
 // Only trusted, version-pinned definitions: patterns are regular expressions, never executable SQL.
 export function loadOntology(data: Definitions) {
   if (data.version !== 1) throw Error("Unsupported ontology version");
-  const names = new Map<string, string>(),
+  const classes = new Map<string, string>(),
+    names = new Map<string, string>(),
     schemes = new Map<string, string>(),
     bindings = new Map<string, Identifier>();
   const formats = new Map<string, Identifier[]>(),
     requirements = new Map<string, string[]>();
   for (const [name, e] of Object.entries(data.entities)) {
     for (const alias of [name, ...e.aliases]) put(names, alias, name);
+    for (const uri of e.rdfTypes ?? []) {
+      if (!/^[a-z][a-z0-9+.-]*:[^\s]+$/i.test(uri)) throw Error("Invalid RDF class URI: " + uri);
+      put(classes, uri, name);
+    }
   }
   for (const [name, s] of Object.entries(data.schemes)) {
     for (const alias of [name, ...s.aliases]) put(schemes, alias, name);
@@ -110,6 +115,7 @@ export function loadOntology(data: Definitions) {
     return format ? list.find((x) => x.format === format) : list.length === 1 ? list[0] : undefined;
   }
   return {
+    entityForClass: (uri: string) => classes.get(uri),
     entity: (e?: string) => (e ? (names.get(e) ?? e) : undefined),
     infer: (e: string, col: string) => bindings.get(key(names.get(e) ?? e, col)),
     required: (e: string) => requirements.get(e) ?? [],

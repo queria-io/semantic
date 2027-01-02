@@ -4,12 +4,18 @@
       "aliases": [],
       "kind": "product",
       "pattern": "[A-Z]{3}",
+      "rdfTypes": [
+        "https://queria.io/ns#aquatic_species"
+      ],
       "relations": []
     },
     "au.mb": {
       "aliases": [],
       "kind": "area",
       "pattern": "[0-9]{11}",
+      "rdfTypes": [
+        "https://queria.io/ns#au.mb"
+      ],
       "relations": [
         {
           "entity": "au.state",
@@ -21,12 +27,18 @@
       "aliases": [],
       "kind": "postal_code",
       "pattern": "[0-9]{4}",
+      "rdfTypes": [
+        "https://queria.io/ns#au.postal_code"
+      ],
       "relations": []
     },
     "au.sa1": {
       "aliases": [],
       "kind": "area",
       "pattern": "[0-9]{11}",
+      "rdfTypes": [
+        "https://queria.io/ns#au.sa1"
+      ],
       "relations": [
         {
           "entity": "au.sa2",
@@ -38,6 +50,9 @@
       "aliases": [],
       "kind": "area",
       "pattern": "[0-9]{9}",
+      "rdfTypes": [
+        "https://queria.io/ns#au.sa2"
+      ],
       "relations": [
         {
           "entity": "au.sa3",
@@ -49,6 +64,9 @@
       "aliases": [],
       "kind": "area",
       "pattern": "[0-9]{5}",
+      "rdfTypes": [
+        "https://queria.io/ns#au.sa3"
+      ],
       "relations": [
         {
           "entity": "au.sa4",
@@ -60,6 +78,9 @@
       "aliases": [],
       "kind": "area",
       "pattern": "[0-9]{3}",
+      "rdfTypes": [
+        "https://queria.io/ns#au.sa4"
+      ],
       "relations": [
         {
           "entity": "au.state",
@@ -71,24 +92,37 @@
       "aliases": [],
       "kind": "area",
       "pattern": "[0-9]{1}",
+      "rdfTypes": [
+        "https://queria.io/ns#au.state"
+      ],
       "relations": []
     },
     "country": {
       "aliases": [],
       "kind": "country",
       "pattern": "(?:[A-Z]{2}|[A-Z]{3})",
+      "rdfTypes": [
+        "https://queria.io/ns#country",
+        "https://schema.org/Country"
+      ],
       "relations": []
     },
     "disease": {
       "aliases": [],
       "kind": "disease",
       "pattern": "(?:[A-Z][0-9]{2}|[A-Z][0-9]{2}\\.[0-9])",
+      "rdfTypes": [
+        "https://queria.io/ns#disease"
+      ],
       "relations": []
     },
     "jp.budget_project": {
       "aliases": [],
       "kind": "project",
       "pattern": "[1-9][0-9]{0,4}",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.budget_project"
+      ],
       "relations": [
         {
           "entity": "jp.law",
@@ -106,6 +140,9 @@
       ],
       "kind": "area",
       "pattern": "(?:[0-9]{5}|[0-9]{6})",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.city"
+      ],
       "relations": [
         {
           "entity": "jp.prefecture",
@@ -117,12 +154,18 @@
       "aliases": [],
       "kind": "product",
       "pattern": "C[0-9]{1,4}",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.crop"
+      ],
       "relations": []
     },
     "jp.law": {
       "aliases": [],
       "kind": "legislation",
       "pattern": "[1-5][0-9]{2}[0-9A-Z]{12}",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.law"
+      ],
       "relations": []
     },
     "jp.legal_entity": {
@@ -131,6 +174,9 @@
       ],
       "kind": "organization",
       "pattern": "[0-9]{13}",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.legal_entity"
+      ],
       "relations": [
         {
           "entity": "jp.city",
@@ -142,6 +188,9 @@
       "aliases": [],
       "kind": "place",
       "pattern": "[0-9]{10}",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.medical_institution"
+      ],
       "relations": [
         {
           "entity": "jp.city",
@@ -155,6 +204,9 @@
       ],
       "kind": "grid",
       "pattern": "(?:[0-9]{4}|[0-9]{6}|[0-9]{8}|[0-9]{9}|[0-9]{10})",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.mesh"
+      ],
       "relations": []
     },
     "jp.postal_code": {
@@ -163,6 +215,9 @@
       ],
       "kind": "postal_code",
       "pattern": "[0-9]{7}",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.postal_code"
+      ],
       "relations": []
     },
     "jp.prefecture": {
@@ -171,6 +226,9 @@
       ],
       "kind": "area",
       "pattern": "(?:[0-9]{2}|[0-9]{5}|[0-9]{6})",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.prefecture"
+      ],
       "relations": [
         {
           "entity": "country",
@@ -182,6 +240,9 @@
       "aliases": [],
       "kind": "place",
       "pattern": "[A-H][12][0-9]{11}",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.school"
+      ],
       "relations": [
         {
           "entity": "jp.city",
@@ -195,6 +256,9 @@
       ],
       "kind": "area",
       "pattern": "(?:[0-9]{9}|[0-9]{11})",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.small_area"
+      ],
       "relations": [
         {
           "entity": "jp.city",
@@ -206,6 +270,9 @@
       "aliases": [],
       "kind": "place",
       "pattern": "[0-9]{6}",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.station"
+      ],
       "relations": [
         {
           "entity": "jp.city",
@@ -219,6 +286,9 @@
       ],
       "kind": "area",
       "pattern": "[0-9]{7}",
+      "rdfTypes": [
+        "https://queria.io/ns#jp.town"
+      ],
       "relations": [
         {
           "entity": "jp.city",
@@ -232,6 +302,9 @@
       ],
       "kind": "organization",
       "pattern": "[0-9]{10}",
+      "rdfTypes": [
+        "https://queria.io/ns#us.sec_filer"
+      ],
       "relations": []
     }
   },

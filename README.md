@@ -13,12 +13,12 @@ import { readTable, dimension, compileRelations } from '@queria-io/semantic'
 
 const areas = readTable({
   name: 'areas',
-  columns: [{ name: 'prefecture_code', entity: 'prefecture' }]
+  columns: [{ name: 'prefecture_code', rdfType: 'https://queria.io/ns#jp.prefecture' }]
 }, [{ prefecture_code: '13' }, { prefecture_code: '13' }, { prefecture_code: '27' }])
 
 const feeds = readTable({
   name: 'feeds',
-  schema: { fields: [{ name: 'prefecture_code', 'fdl:entity': 'jp.prefecture' }] }
+  schema: { fields: [{ name: 'prefecture_code', rdfType: 'https://queria.io/ns#jp.prefecture' }] }
 }, [{ prefecture_code: '27' }])
 
 const regions = dimension(areas, 'regions', ['prefecture_code'])
@@ -37,6 +37,10 @@ doc.relations = relations
 
 ## 定義の読み方
 
+列には [Table Schema](https://datapackage.org/standard/table-schema/#rdftype) の `rdfType` でクラス URI を指定します。同梱した [Ontology](https://github.com/queria-io/ontology) の `rdfTypes` から完全一致で引きます。国だけを扱う場合は `https://schema.org/Country` も使えます。未知の URI にはアクセスせず、その列を連動のキーから除外します。外部の定義を渡す場合は、その定義に登録した URI だけが対象です。
+
+旧形式の `entity` や `fdl:entity` と併記して異なる対象を指定するとエラーになります。名称列に `queria:form: name` が付いている場合、コードと同じ形式の値があっても結合に使いません。
+
 - `readTable(resource, rows, options)` は FDL v2 の schema.fields / schema.primaryKey と従来の columns / primary_key を受け取る。role、unit、granularity、aggregate を読み、旧称 city、prefecture などを正規化する。options.name には文書内の別名を渡せる。
 - rows には、そのバージョン・抽出条件の対象全行を渡す。キー列だけに絞ってよい。サンプルを渡した場合はサンプル内だけの検査になる。ライブラリはネットワークアクセスせず、バージョンの固定と行の取得は呼び出し側で行う。
 - 識別子体系と表現形式を分ける。従来の entity と列名から都道府県、市区町村、法人等の一部を推定する。国・統計地域コードは体系を推定できても連動を保留する。form: name は名称として扱う。
@@ -54,7 +58,7 @@ const scheme = 'jp.local_government_code'
 const code = registry.convert('13101', scheme, 'city5', 'city6') // 131016
 const table = readTable({
   name: 'cities',
-  columns: [{ name: 'local_government_code', entity: 'city' }]
+  columns: [{ name: 'local_government_code', rdfType: 'https://queria.io/ns#jp.city' }]
 }, [{ local_government_code: code }], { ontology: registry })
 ```
 
@@ -66,11 +70,11 @@ const table = readTable({
 import { readTable, planRelation } from '@queria-io/semantic'
 
 const facts = readTable({
-  name: 'facts', columns: [{ name: 'city_code', entity: 'jp.city' }]
+  name: 'facts', columns: [{ name: 'city_code', rdfType: 'https://queria.io/ns#jp.city' }]
 }, [{ city_code: '13101' }])
 const cities = readTable({
   name: 'cities', primary_key: 'local_government_code',
-  columns: [{ name: 'local_government_code', entity: 'jp.city' }]
+  columns: [{ name: 'local_government_code', rdfType: 'https://queria.io/ns#jp.city' }]
 }, [{ local_government_code: '131016' }])
 const plan = planRelation(facts, cities, 'normalized_facts')
 if ('reason' in plan) throw Error(plan.reason)

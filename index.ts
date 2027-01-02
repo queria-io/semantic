@@ -16,6 +16,8 @@ type Field = {
   identifier?: string;
   format?: string;
   type?: string;
+  rdfType?: string;
+  "queria:form"?: string;
   entity?: string;
   scope?: readonly string[];
   linkRole?: string;
@@ -123,13 +125,19 @@ export function readTable(
         (f.format && explicit.format !== f.format))
     )
       throw Error("Unknown or conflicting identifier: " + f.identifier);
-    const form = f["fdl:form"] ?? f.form;
-    const entity = registry.entity(
-      f["fdl:entity"] ??
-        f.entity ??
-        (f.semantic?.role === "entity" ? f.semantic.name : undefined) ??
-        explicit?.entity,
-    );
+    const forms = [f["queria:form"], f["fdl:form"], f.form].filter((x) => x !== undefined);
+    if (new Set(forms).size > 1) throw Error("Conflicting forms: " + f.name);
+    const form = forms[0];
+    const declared = [
+      f["fdl:entity"],
+      f.entity,
+      f.semantic?.role === "entity" ? f.semantic.name : undefined,
+      explicit?.entity,
+    ].map((e) => registry.entity(e)).filter((e) => e !== undefined);
+    // A class can describe a column without defining a join key. Never fetch
+    // it or infer an identifier by truncating its URI.
+    const entity = f.rdfType === undefined ? declared[0] : registry.entityForClass(f.rdfType);
+    if (declared.some((e) => e !== entity)) throw Error("Conflicting entity: " + f.name);
     const aggregate = f["fdl:aggregate"] ?? f.aggregate;
     const unit = f["fdl:unit"] ?? f.unit;
     const granularity = f["fdl:granularity"] ?? f.granularity;
